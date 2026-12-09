@@ -17,6 +17,11 @@ connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 5001;
+const SESSION_SECRET = process.env.SESSION_SECRET || process.env.JWT_SECRET;
+
+if (!SESSION_SECRET) {
+  throw new Error('SESSION_SECRET (or JWT_SECRET) environment variable is required');
+}
 
 // FIXED: Allow multiple origins for development and production
 const allowedOrigins = [
@@ -57,7 +62,7 @@ app.use(express.urlencoded({ extended: true }));
 // Session Middleware (Required for Passport)
 app.use(
   session({
-    secret: process.env.JWT_SECRET || 'fallback-secret-key',
+    secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
